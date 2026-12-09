@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#333539" />
+    <title>Vendor Hours — Monthly Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.modena.css?v=modena-inspired-1" />
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Vendor Hours home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>work<span class="brand-light">ledger</span></span>
+      </a>
+      <div class="topbar-actions">
+        <label class="month-picker" for="month-picker">
+          <span class="calendar-icon" aria-hidden="true">▦</span>
+          <input id="month-picker" type="month" aria-label="Select reporting month" />
+        </label>
+        <button class="button button-quiet" id="export-button" type="button" title="Export this month's entries as CSV">
+          <span aria-hidden="true">↧</span><span class="button-label">Export</span>
+        </button>
+        <button class="button button-primary" id="add-entry-button" type="button">
+          <span aria-hidden="true">＋</span><span>Add hours</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">VENDOR OPERATIONS <span> / </span> TIME TRACKING</p>
+          <h1>Monthly hours</h1>
+          <p class="heading-copy">Track submitted work, approvals, and monthly spend in one place.</p>
+        </div>
+      </section>
+
+      <section class="vendor-card" aria-label="Vendor contract details">
+        <div class="vendor-identity">
+          <div class="vendor-avatar" id="vendor-avatar">V</div>
+          <div>
+            <p class="tiny-label">TRACKING VENDOR</p>
+            <h2 id="vendor-name">Primary vendor</h2>
+          </div>
+        </div>
+        <div class="contract-details">
+          <div class="contract-item"><span class="contract-icon">◷</span><span><b id="contract-cap">16 hours</b><small>monthly cap</small></span></div>
+          <span class="contract-divider"></span>
+          <div class="contract-item"><span class="contract-icon money-icon">Rp</span><span><b id="contract-fee">Rp 6.000.000</b><small>monthly fee</small></span></div>
+        </div>
+        <button class="text-button" id="settings-button" type="button">Edit contract <span aria-hidden="true">↗</span></button>
+      </section>
+
+      <section class="stats-grid" aria-label="Monthly summary">
+        <article class="stat-card stat-card-featured">
+          <div class="stat-topline"><span>Hours logged</span><span class="stat-symbol">◷</span></div>
+          <div class="stat-value"><span id="logged-hours">0</span><span class="stat-unit">h</span></div>
+          <p class="stat-note" id="hours-used-note">of 16 hours this month</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-topline"><span>Hours remaining</span><span class="stat-symbol symbol-green">↘</span></div>
+          <div class="stat-value"><span id="remaining-hours">16</span><span class="stat-unit">h</span></div>
+          <p class="stat-note">Available under the monthly cap</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-topline"><span>Awaiting approval</span><span class="stat-symbol symbol-amber">◌</span></div>
+          <div class="stat-value"><span id="pending-hours">0</span><span class="stat-unit">h</span></div>
+          <p class="stat-note">Submitted, not yet approved</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-topline"><span>Estimated fee</span><span class="stat-symbol symbol-purple">Rp</span></div>
+          <div class="fee-value" id="estimated-fee">Rp 0</div>
+          <p class="stat-note">Based on approved hours only</p>
+        </article>
+      </section>
+
+      <section class="usage-panel" aria-labelledby="usage-title">
+        <div class="usage-copy">
+          <div class="usage-heading"><div><p class="eyebrow">MONTHLY ALLOCATION</p><h2 id="usage-title">Hours at a glance</h2></div><span class="usage-percent" id="usage-percent">0%</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Monthly hours used" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0" id="usage-progress"><div class="progress-fill" id="usage-progress-fill"></div></div>
+          <div class="progress-labels"><span id="progress-used">0 of 16 hours used</span><span id="progress-remaining">16 hours left</span></div>
+        </div>
+        <div class="usage-side-note"><span class="note-check">✓</span><p>Fee is prorated by approved hours.<br /><b>Over-cap time is flagged for manual review.</b></p></div>
+      </section>
+
+      <div class="over-cap-alert" id="over-cap-alert" role="status" hidden>
+        <span class="alert-icon">!</span>
+        <div><b>Monthly cap exceeded</b><p id="over-cap-message">Additional time is recorded and flagged for manual billing review.</p></div>
+      </div>
+
+      <section class="analytics-panel" aria-labelledby="analytics-title">
+        <div class="analytics-heading">
+          <div><p class="eyebrow">SPEND &amp; USAGE TRENDS</p><h2 id="analytics-title">Interactive dashboard</h2><p class="analytics-subtitle" id="analytics-period">Weekly view · December 2026</p></div>
+          <div class="analytics-controls">
+            <div class="segmented-control" role="group" aria-label="Dashboard time range">
+              <button class="segment-button is-active" type="button" data-chart-mode="monthly" aria-pressed="true">Monthly</button>
+              <button class="segment-button" type="button" data-chart-mode="annual" aria-pressed="false">Annual</button>
+            </div>
+            <label class="select-wrap" for="chart-metric"><span class="sr-only">Chart metric</span><select id="chart-metric"><option value="hours">Hours</option><option value="fee">Estimated fee</option></select></label>
+            <label class="select-wrap year-select-wrap" id="chart-year-wrap" for="chart-year" hidden><span class="sr-only">Select year</span><select id="chart-year"></select></label>
+          </div>
+        </div>
+        <div class="analytics-stats" aria-live="polite">
+          <article><span id="chart-total-label">Month total</span><b id="chart-period-total">0 h</b></article>
+          <article><span id="chart-average-label">Average per week</span><b id="chart-average">0 h</b></article>
+          <article><span id="chart-peak-label">Busiest week</span><b id="chart-peak">—</b></article>
+        </div>
+        <div class="chart-frame" id="chart-frame"><svg id="usage-chart" role="img" aria-label="Monthly weekly usage chart" viewBox="0 0 760 230" preserveAspectRatio="none"></svg></div>
+        <p class="chart-footnote" id="chart-footnote">Logged hours include pending entries. Rejected entries are excluded; fee estimates use approved hours only.</p>
+      </section>
+
+      <section class="entries-panel" aria-labelledby="entries-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow">ACTIVITY LOG</p><h2 id="entries-title">Time entries <span class="entry-count" id="entry-count">0</span></h2></div>
+          <span class="status-key"><i></i> Pending review</span>
+        </div>
+        <div class="table-wrap" id="table-wrap">
+          <table>
+            <thead><tr><th scope="col">DATE</th><th scope="col">WORK DESCRIPTION</th><th scope="col">HOURS</th><th scope="col">STATUS</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="entries-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="empty-state">
+          <div class="empty-illustration" aria-hidden="true"><span>◷</span><i>＋</i></div>
+          <h3>No hours logged for this month</h3>
+          <p>Add the first time entry to start tracking this vendor's monthly usage.</p>
+          <button class="button button-outline" id="empty-add-button" type="button">＋ Add an entry</button>
+        </div>
+      </section>
+      <footer class="app-footer"><span>workledger <span class="footer-dot">·</span> Vendor time tracking</span><span>Saved on this device only</span></footer>
+    </main>
+
+    <dialog class="modal" id="entry-dialog" aria-labelledby="entry-dialog-title">
+      <form id="entry-form">
+        <div class="modal-heading"><div><p class="eyebrow">ACTIVITY LOG</p><h2 id="entry-dialog-title">Add time entry</h2></div><button class="icon-button" type="button" data-close="entry-dialog" aria-label="Close dialog">×</button></div>
+        <label class="field-label" for="entry-date">Work date</label>
+        <input class="field-input" id="entry-date" name="date" type="date" required />
+        <label class="field-label" for="entry-description">What was worked on?</label>
+        <textarea class="field-input field-textarea" id="entry-description" name="description" rows="3" maxlength="240" placeholder="e.g. Monthly inventory report review" required></textarea>
+        <label class="field-label" for="entry-hours">Hours spent</label>
+        <div class="input-suffix"><input class="field-input" id="entry-hours" name="hours" type="number" min="0.25" max="24" step="0.25" value="1" required /><span>hours</span></div>
+        <p class="field-hint">Entries beyond the monthly cap are allowed and flagged for manual review.</p>
+        <div class="modal-actions"><button class="button button-quiet" type="button" data-close="entry-dialog">Cancel</button><button class="button button-primary" type="submit">Save entry</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="settings-dialog" aria-labelledby="settings-dialog-title">
+      <form id="settings-form">
+        <div class="modal-heading"><div><p class="eyebrow">CONTRACT SETTINGS</p><h2 id="settings-dialog-title">Vendor &amp; fee</h2></div><button class="icon-button" type="button" data-close="settings-dialog" aria-label="Close dialog">×</button></div>
+        <label class="field-label" for="settings-vendor">Vendor name</label>
+        <input class="field-input" id="settings-vendor" name="vendor" type="text" maxlength="80" required />
+        <label class="field-label" for="settings-cap">Monthly hour cap</label>
+        <div class="input-suffix"><input class="field-input" id="settings-cap" name="cap" type="number" min="0.25" max="744" step="0.25" required /><span>hours</span></div>
+        <label class="field-label" for="settings-fee">Monthly fee</label>
+        <div class="input-suffix"><span class="prefix">Rp</span><input class="field-input" id="settings-fee" name="fee" type="number" min="0" step="1000" required /></div>
+        <p class="field-hint">The app estimates fees proportionally from approved hours. Work beyond the cap is not automatically charged.</p>
+        <div class="modal-actions"><button class="button button-quiet" type="button" data-close="settings-dialog">Cancel</button><button class="button button-primary" type="submit">Save settings</button></div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
